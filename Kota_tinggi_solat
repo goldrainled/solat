@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAKIM Prayer Times - Kota Tinggi (JHR02)</title>
+<style>
+  body { font-family: Arial, sans-serif; background-color: #f9f9f9; text-align: center; margin: 20px; }
+  h1 { color: #2c3e50; }
+  table { margin: 0 auto; border-collapse: collapse; font-size: 22px; }
+  th, td { border: 1px solid #333; padding: 10px 25px; }
+  th { background-color: #3498db; color: white; }
+  td { background-color: #ecf0f1; }
+</style>
+</head>
+<body>
+
+<h1>Prayer Times Kota Tinggi (JHR02)</h1>
+<table id="prayerTimes">
+  <thead>
+    <tr>
+      <th>Prayer</th>
+      <th>Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td colspan="2">Loading...</td></tr>
+  </tbody>
+</table>
+
+<script>
+// Fetch prayer times from API
+async function loadPrayerTimes() {
+  try {
+    const response = await fetch('https://api.waktusolat.app/v2/solat/JHR02');
+    const data = await response.json();
+
+    const times = data.prayer_time.today; // Today's times
+    const prayers = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+    const tbody = document.querySelector('#prayerTimes tbody');
+
+    tbody.innerHTML = ''; // Clear "Loading..."
+
+    prayers.forEach(prayer => {
+      const tr = document.createElement('tr');
+      const key = prayer.toLowerCase();
+      tr.innerHTML = `<td>${prayer}</td><td>${times[key]}</td>`;
+      tbody.appendChild(tr);
+    });
+
+  } catch (err) {
+    console.error('Failed to load prayer times:', err);
+    document.querySelector('#prayerTimes tbody').innerHTML = '<tr><td colspan="2">Failed to load prayer times</td></tr>';
+  }
+}
+
+// Load on page load
+loadPrayerTimes();
+
+// Optional: auto-refresh every 10 minutes
+setInterval(loadPrayerTimes, 10 * 60 * 1000);
+</script>
+
+</body>
+</html>
